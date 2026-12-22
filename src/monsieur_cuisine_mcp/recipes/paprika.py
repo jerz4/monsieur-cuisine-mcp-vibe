@@ -182,7 +182,14 @@ _UNICODE_FRACTIONS = {
 def _expand_fractions(text: str) -> str:
     for char, decimal in _UNICODE_FRACTIONS.items():
         if char in text:
-            text = re.sub(rf"(\d){char}", lambda m, d=decimal: m.group(1) + d, text)
+            # "1½" -> "1.5": join the leading digit with the fraction's
+            # decimal part (drop the "0" of "0.5"/"0.25"/...) so the result
+            # is a valid decimal, not a digit concatenated onto "0.5".
+            text = re.sub(
+                rf"(\d){char}",
+                lambda m, d=decimal: f"{m.group(1)}.{d.split('.')[1]}",
+                text,
+            )
             text = text.replace(char, f" {decimal}")
     return text
 
